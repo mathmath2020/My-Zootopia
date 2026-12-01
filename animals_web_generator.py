@@ -3,7 +3,7 @@ import json
 
 def load_data(file_path):
   """ Loads a JSON file """
-  with open(file_path, "r") as handle:
+  with open(file_path, "r", encoding="utf-8") as handle:
     return json.load(handle)
 
 
@@ -28,8 +28,7 @@ def print_animal_details(animals_data):
       print(f"Location: {locations[0]}")
     if animal_type:
       print(f"Type: {animal_type}")
-
-    print("-" * 20)
+    print()
 
 
 def main():
