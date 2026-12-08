@@ -22,19 +22,20 @@ def serialize_animals(animals):
     characteristics = animal.get("characteristics", {})
     diet = characteristics.get("diet")
     animal_type = characteristics.get("type")
+    output += '<li class="cards__item">'
 
     if name:
-      output += f"Name: {name}\n"
+      output += f"Name: {name}<br/>\n"
     if diet:
-      output += f"Diet: {diet}\n"
+      output += f"Diet: {diet}<br/>\n"
     if locations:
-      output += f"Location: {locations[0]}\n"
+      output += f"Location: {locations[0]}<br/>\n"
     if animal_type:
-      output += f"Type: {animal_type}\n"
+      output += f"Type: {animal_type}<br/>\n"
 
     # Add a blank line between animals
     output += "\n"
-
+    output += '</li>'
   return output
 
 
