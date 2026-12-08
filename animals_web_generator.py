@@ -13,33 +13,76 @@ def read_template(file_path):
     return handle.read()
 
 
+def get_skin_types(animals):
+  """Returns a sorted list of unique skin types, labeling missing ones as 'Unknown'."""
+  skin_types = set()
+  for animal in animals:
+    characteristics = animal.get("characteristics", {})
+    skin_type = characteristics.get("skin_type")
+    skin_types.add(skin_type if skin_type else "Unknown")
+  return sorted(skin_types)
+
+
+def prompt_skin_type(available_types):
+  """Displays available skin types and prompts the user until a valid choice is entered."""
+  print("Available skin types:")
+  for skin_type in available_types:
+    print(f"- {skin_type}")
+
+  lookup = {skin_type.lower(): skin_type for skin_type in available_types}
+
+  while True:
+    user_choice = input("\nEnter a skin type from the list above: ").strip()
+    if user_choice.lower() in lookup:
+      return lookup[user_choice.lower()]
+    print("Invalid selection. Please enter one of the listed skin types.")
+
+
+def filter_animals_by_skin_type(animals, selected_skin_type):
+  """Filters the list of animals matching the selected skin type."""
+  filtered = []
+  for animal in animals:
+    characteristics = animal.get("characteristics", {})
+    skin_type = characteristics.get("skin_type") or "Unknown"
+    if skin_type == selected_skin_type:
+      filtered.append(animal)
+  return filtered
+
+
 def serialize_animal(animal_obj):
-  """Generates a formatted HTML list item string for a single animal."""
+  """Generates a structured HTML card list item for a single animal."""
   name = animal_obj.get("name")
   locations = animal_obj.get("locations", [])
   taxonomy = animal_obj.get("taxonomy", {})
   characteristics = animal_obj.get("characteristics", {})
 
-  scientific_name = taxonomy.get("scientific_name")
-  diet = characteristics.get("diet")
-  animal_type = characteristics.get("type")
-  lifespan = characteristics.get("lifespan")
+  fields = [
+      ("Scientific Name", taxonomy.get("scientific_name")),
+      ("Diet", characteristics.get("diet")),
+      ("Location", locations[0] if locations else None),
+      ("Type", characteristics.get("type")),
+      ("Lifespan", characteristics.get("lifespan")),
+      ("Skin Type", characteristics.get("skin_type")),
+  ]
 
   output = '<li class="cards__item">\n'
 
   if name:
-    output += f"  Name: {name}<br/>\n"
-  if scientific_name:
-    output += f"  Scientific Name: {scientific_name}<br/>\n"
-  if diet:
-    output += f"  Diet: {diet}<br/>\n"
-  if locations:
-    output += f"  Location: {locations[0]}<br/>\n"
-  if animal_type:
-    output += f"  Type: {animal_type}<br/>\n"
-  if lifespan:
-    output += f"  Lifespan: {lifespan}<br/>\n"
+    output += f'  <div class="card__title">{name}</div>\n'
 
+  output += '  <div class="card__text">\n'
+  output += '    <ul class="card__details">\n'
+
+  for label, value in fields:
+    if value:
+      output += (
+          f'      <li class="card__detail">'
+          f"<strong>{label}:</strong> {value}"
+          f"</li>\n"
+      )
+
+  output += "    </ul>\n"
+  output += "  </div>\n"
   output += "</li>\n"
   return output
 
@@ -56,21 +99,26 @@ def write_html(file_path, content):
 
 
 def main():
-  # 1. Load data and read template
+  """Main entry point to filter animals by skin type and generate the HTML page."""
   animals_data = load_data("animals_data.json")
   template_content = read_template("animals_template.html")
 
-  # 2. Generate the animals string
-  animals_info = serialize_animals(animals_data)
+  available_skin_types = get_skin_types(animals_data)
+  selected_skin_type = prompt_skin_type(available_skin_types)
+  filtered_animals = filter_animals_by_skin_type(
+      animals_data, selected_skin_type
+  )
 
-  # 3. Replace the placeholder with the generated string
+  animals_info = serialize_animals(filtered_animals)
   final_html = template_content.replace(
       "__REPLACE_ANIMALS_INFO__", animals_info
   )
 
-  # 4. Write the new HTML content to animals.html
   write_html("animals.html", final_html)
-  print("Successfully generated animals.html!")
+  print(
+      f"Successfully generated animals.html with {len(filtered_animals)} "
+      f"animal(s) matching '{selected_skin_type}'!"
+  )
 
 
 if __name__ == "__main__":
