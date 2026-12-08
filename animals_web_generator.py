@@ -13,30 +13,40 @@ def read_template(file_path):
     return handle.read()
 
 
-def serialize_animals(animals):
-  """Generates a formatted string with all animals' details."""
-  output = ""
-  for animal in animals:
-    name = animal.get("name")
-    locations = animal.get("locations", [])
-    characteristics = animal.get("characteristics", {})
-    diet = characteristics.get("diet")
-    animal_type = characteristics.get("type")
-    output += '<li class="cards__item">'
+def serialize_animal(animal_obj):
+  """Generates a formatted HTML list item string for a single animal."""
+  name = animal_obj.get("name")
+  locations = animal_obj.get("locations", [])
+  taxonomy = animal_obj.get("taxonomy", {})
+  characteristics = animal_obj.get("characteristics", {})
 
-    if name:
-      output += f"Name: {name}<br/>\n"
-    if diet:
-      output += f"Diet: {diet}<br/>\n"
-    if locations:
-      output += f"Location: {locations[0]}<br/>\n"
-    if animal_type:
-      output += f"Type: {animal_type}<br/>\n"
+  scientific_name = taxonomy.get("scientific_name")
+  diet = characteristics.get("diet")
+  animal_type = characteristics.get("type")
+  lifespan = characteristics.get("lifespan")
 
-    # Add a blank line between animals
-    output += "\n"
-    output += '</li>'
+  output = '<li class="cards__item">\n'
+
+  if name:
+    output += f"  Name: {name}<br/>\n"
+  if scientific_name:
+    output += f"  Scientific Name: {scientific_name}<br/>\n"
+  if diet:
+    output += f"  Diet: {diet}<br/>\n"
+  if locations:
+    output += f"  Location: {locations[0]}<br/>\n"
+  if animal_type:
+    output += f"  Type: {animal_type}<br/>\n"
+  if lifespan:
+    output += f"  Lifespan: {lifespan}<br/>\n"
+
+  output += "</li>\n"
   return output
+
+
+def serialize_animals(animals):
+  """Generates a formatted HTML string for a list of animals."""
+  return "".join(serialize_animal(animal) for animal in animals)
 
 
 def write_html(file_path, content):
